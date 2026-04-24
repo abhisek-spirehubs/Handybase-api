@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Resend Verification - Handybase{% endblock %}
+
+{% block content %}
+<div class="resend-verification-container">
+    <h1>Resend Verification Email</h1>
+    
+    <p>Enter your email address and we'll send you a new verification link.</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Resend Verification Email</button>
+    </form>
+    
+    <p><a href="{% url 'accounts:login' %}">Back to Login</a></p>
+</div>
+{% endblock %}

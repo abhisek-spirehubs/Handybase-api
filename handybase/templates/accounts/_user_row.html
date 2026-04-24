@@ -1,0 +1,16 @@
+<!-- HTMX partial: User row for dynamic table updates -->
+<tr class="user-row" id="user-{{ user.id }}">
+    <td>{{ user.email }}</td>
+    <td>{{ user.full_name }}</td>
+    <td><span class="badge badge-{{ user.role }}">{{ user.role|title }}</span></td>
+    <td><span class="badge badge-{{ user.status }}">{{ user.status|title }}</span></td>
+    <td>{{ user.created_at|date:"Y-m-d" }}</td>
+    <td>
+        <a href="/accounts/{{ user.id }}/" class="btn btn-sm btn-info">View</a>
+        <button hx-delete="/api/users/{{ user.id }}/" 
+                hx-confirm="Are you sure?" 
+                hx-target="#user-{{ user.id }}"
+                hx-swap="outerHTML swap:1s"
+                class="btn btn-sm btn-danger">Delete</button>
+    </td>
+</tr>

@@ -1,0 +1,236 @@
+/**
+ * Main CSS for Handybase
+ */
+
+:root {
+  --primary-color: #007bff;
+  --secondary-color: #6c757d;
+  --danger-color: #dc3545;
+  --success-color: #28a745;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: #333;
+  line-height: 1.5;
+}
+
+#app { min-height: 100vh; background-color: #f5f5f5; padding: 2rem; }
+
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+.form-group input { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+
+.btn { display: inline-block; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; border: none; cursor: pointer; font-size: 1rem; margin-right: 0.5rem; margin-top: 0.5rem; transition: background-color 0.2s; }
+.btn-primary { background-color: var(--primary-color); color: white; }
+.btn-primary:hover { background-color: #0056b3; }
+.btn-secondary { background-color: var(--secondary-color); color: white; }
+.btn-secondary:hover { background-color: #545b62; }
+.btn-danger { background-color: var(--danger-color); color: white; }
+.btn-danger:hover { background-color: #c82333; }
+
+.alert { padding: 1rem; border-radius: 4px; margin-bottom: 1rem; }
+.alert-error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+.alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+
+.container { max-width: 1200px; margin: 0 auto; }
+.login-container, .register-container, .dashboard-container,
+.change-password-container, .forgot-password-container,
+.reset-password-container, .resend-verification-container {
+  max-width: 400px; margin: 0 auto; background: white;
+  padding: 2rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+h1 { margin-bottom: 1.5rem; color: #333; }
+h2 { margin-bottom: 1rem; color: #555; }
+p  { margin-bottom: 1rem; }
+a  { color: var(--primary-color); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+
+/* ═══════════════════════════════════════════════════
+   AUTH BACKGROUND
+   ═══════════════════════════════════════════════════ */
+.auth-scene {
+  background: linear-gradient(170deg,
+    #060b18 0%,
+    #0d1f3c 22%,
+    #0a3356 42%,
+    #0b4f72 60%,
+    #0d7377 78%,
+    #0e6655 100%
+  ) !important;
+}
+
+/* ── Stars ───────────────────────────────────────── */
+.star-layer {
+  position: absolute; inset: 0;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+.star {
+  position: absolute; width: 2px; height: 2px;
+  background: #fff; border-radius: 50%;
+  animation: twinkle ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.08; transform: scale(1);   }
+  50%       { opacity: 1;    transform: scale(1.8); }
+}
+
+/* ── Clouds ──────────────────────────────────────── */
+.animate-clouds {
+  position: absolute; inset: 0;
+  pointer-events: none; overflow: hidden; z-index: 1;
+}
+.cloud-puff {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(ellipse at 40% 40%,
+    rgba(255,255,255,0.22) 0%,
+    rgba(255,255,255,0.06) 60%,
+    transparent 100%);
+  filter: blur(26px);
+  animation: drift-cloud linear infinite;
+  will-change: transform;
+}
+@keyframes drift-cloud {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(100vw + 700px)); }
+}
+
+/* ── Rain ────────────────────────────────────────── */
+.animate-waterfall {
+  position: absolute; inset: 0;
+  pointer-events: none; overflow: hidden; z-index: 2;
+}
+.rain-drop {
+  position: absolute; top: -140px; width: 1.5px; border-radius: 9999px;
+  background: linear-gradient(to bottom,
+    transparent 0%, rgba(160,210,255,0.70) 45%, rgba(160,210,255,0.35) 100%);
+  animation: rain-fall linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes rain-fall {
+  0%   { transform: translateY(0)     translateX(0);    opacity: 0;  }
+  8%   { opacity: 1; }
+  92%  { opacity: 0.6; }
+  100% { transform: translateY(115vh) translateX(-40px); opacity: 0; }
+}
+
+/* ── Glass glow ──────────────────────────────────── */
+@keyframes glassPulse {
+  0%, 100% { box-shadow: 0 25px 50px -12px rgba(0,80,200,0.15),  inset 0 1px 0 rgba(255,255,255,0.10); }
+  50%       { box-shadow: 0 25px 60px -8px  rgba(0,120,255,0.32), inset 0 1px 0 rgba(255,255,255,0.20); }
+}
+.glass-glow { animation: glassPulse 4s ease-in-out infinite; }
+
+
+/* ═══════════════════════════════════════════════════
+   SCENE LAYER  (ground + tree + walking man)
+   ═══════════════════════════════════════════════════ */
+
+/* Full-width strip pinned to the bottom of the auth wrapper */
+.scene-layer {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 180px;           /* how tall the ground strip is */
+  pointer-events: none;
+  z-index: 5;              /* above rain (z:2), below card (z:10) */
+  overflow: hidden;
+}
+
+/* ── Ground ──────────────────────────────────────── */
+.ground {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 48px;
+  background: linear-gradient(to bottom, #0a2a1a 0%, #061510 100%);
+  border-top: 2px solid rgba(80,200,120,0.25);
+}
+
+/* Wet puddle reflections on the ground */
+.ground::after {
+  content: '';
+  position: absolute;
+  bottom: 8px; left: 5%; right: 5%;
+  height: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 30px,
+    rgba(100,180,255,0.18) 30px,
+    rgba(100,180,255,0.18) 80px
+  );
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+/* ── Tree (SVG injected by JS, sits on ground) ─── */
+.scene-tree {
+  position: absolute;
+  bottom: 46px;   /* sits on top of ground strip */
+  animation: sway-tree 6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+@keyframes sway-tree {
+  0%, 100% { transform: rotate(0deg);    }
+  25%       { transform: rotate(1.5deg); }
+  75%       { transform: rotate(-1.2deg);}
+}
+
+/* ── Walking man (SVG injected by JS) ────────────── */
+.walking-man {
+  position: absolute;
+  bottom: 46px;    /* on the ground */
+  animation: walk-across linear infinite;
+  will-change: transform;
+}
+@keyframes walk-across {
+  from { transform: translateX(-160px); }
+  to   { transform: translateX(calc(100vw + 160px)); }
+}
+
+/* Leg swing animations (applied to <g> groups inside the SVG) */
+.leg-front { animation: leg-f 0.5s ease-in-out infinite alternate; transform-origin: 50% 0%; }
+.leg-back  { animation: leg-b 0.5s ease-in-out infinite alternate; transform-origin: 50% 0%; }
+.arm-front { animation: arm-f 0.5s ease-in-out infinite alternate; transform-origin: 50% 0%; }
+.arm-back  { animation: arm-b 0.5s ease-in-out infinite alternate; transform-origin: 50% 0%; }
+
+@keyframes leg-f {
+  from { transform: rotate(-22deg); }
+  to   { transform: rotate(22deg);  }
+}
+@keyframes leg-b {
+  from { transform: rotate(22deg);  }
+  to   { transform: rotate(-22deg); }
+}
+@keyframes arm-f {
+  from { transform: rotate(18deg);  }
+  to   { transform: rotate(-18deg); }
+}
+@keyframes arm-b {
+  from { transform: rotate(-18deg); }
+  to   { transform: rotate(18deg);  }
+}
+
+/* Body bob while walking */
+.man-body { animation: body-bob 0.5s ease-in-out infinite alternate; }
+@keyframes body-bob {
+  from { transform: translateY(0);   }
+  to   { transform: translateY(2px); }
+}
+
+/* Puddle splash under feet */
+.splash {
+  position: absolute;
+  bottom: 44px;
+  width: 28px; height: 6px;
+  background: radial-gradient(ellipse, rgba(100,180,255,0.5) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: splash-pulse 0.5s ease-in-out infinite alternate;
+}
+@keyframes splash-pulse {
+  from { transform: scaleX(1);   opacity: 0.7; }
+  to   { transform: scaleX(1.5); opacity: 0.3; }
+}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Handybase{% endblock %}
+
+{% block content %}
+<div class="min-h-screen relative flex items-center justify-center overflow-hidden" 
+     style="background-image: url('trigger-js-scene');">
+    
+    <div class="animate-clouds pointer-events-none z-0"></div>
+    <div class="animate-waterfall pointer-events-none z-0"></div>
+    <div class="absolute inset-0 bg-black/20 z-[3] pointer-events-none"></div>
+
+    <div class="relative z-10 w-full max-w-md p-8 sm:p-10 bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl shadow-2xl glass-glow mx-4">
+        
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-white mb-2">Welcome Back</h1>
+            <p class="text-gray-200 text-sm">
+                Don't have an account? <a href="{% url 'accounts:register' %}" class="text-blue-400 hover:text-blue-300 font-semibold transition-colors">Sign Up</a>
+            </p>
+        </div>
+
+        {% if error %}
+            <div class="mb-6 p-4 bg-red-500/20 border border-red-500/50 rounded-lg backdrop-blur-sm">
+                <p class="text-red-200 text-sm text-center">{{ error }}</p>
+            </div>
+        {% endif %}
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="relative">
+                <input type="email" id="email" name="email" required value="{{ form.email|default:'' }}" 
+                       class="w-full bg-transparent border-b border-gray-300/50 focus:border-white focus:outline-none py-2 text-white placeholder-gray-300/70 transition-colors" placeholder="Email">
+            </div>
+
+            <div class="relative">
+                <input type="password" id="password" name="password" required 
+                       class="w-full bg-transparent border-b border-gray-300/50 focus:border-white focus:outline-none py-2 text-white placeholder-gray-300/70 transition-colors" placeholder="Password">
+            </div>
+
+            <div class="flex items-center justify-between mt-2">
+                <a href="{% url 'accounts:forgot_password' %}" class="text-xs text-gray-300 hover:text-white transition-colors">Forgot your password?</a>
+            </div>
+
+            <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg transform transition-all active:scale-95 mt-4">
+                Log In
+            </button>
+        </form>
+
+        <div class="mt-8">
+            <div class="relative flex items-center justify-center">
+                <span class="absolute px-2 bg-transparent text-gray-300 text-sm z-10 backdrop-blur-sm rounded-full">or log in with</span>
+                <div class="w-full border-t border-gray-300/30"></div>
+            </div>
+
+            <div class="flex justify-center items-center gap-4 mt-6">
+                
+                <div id="g_id_onload"
+                     data-client_id="51664500214-r7ippbokg49tbfgvkq5qrb95vo0h3qru.apps.googleusercontent.com"
+                     data-context="signin"
+                     data-ux_mode="popup"
+                     data-callback="handleGoogleLogin"
+                     data-auto_prompt="false">
+                </div>
+
+                <div class="g_id_signin"
+                     data-type="icon"
+                     data-shape="circle"
+                     data-theme="filled_black"
+                     data-text="signin_with"
+                     data-size="large">
+                </div>
+                <a href="#" class="p-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-full transition-colors flex items-center justify-center group w-10 h-10">
+                    <svg class="w-5 h-5 text-blue-500 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+// --- ADDED THIS FUNCTION TO FIX THE NETWORK ERROR ---
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+async function handleGoogleLogin(response) {
+    try {
+        const res = await fetch('/accounts/auth/google/', { 
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken') // Now this works!
+            },
+            body: JSON.stringify({ credential: response.credential })
+        });
+
+        if (res.ok) {
+            window.location.href = '{% url "accounts:dashboard" %}';
+        } else {
+            const data = await res.json();
+            alert('Google Login Failed: ' + data.error);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Network error during Google login.');
+    }
+}
+</script>
+{% endblock %}
